@@ -1,0 +1,5 @@
+#!/bin/sh
+# Optional standalone hook; install beside validate.sh only after approval.
+set -eu
+hook_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec sh "$hook_dir/validate.sh" commit "$1"

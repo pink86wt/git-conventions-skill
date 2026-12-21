@@ -1,0 +1,69 @@
+# Optional GIT-CONVENTIONS.md
+
+Copy and adapt the following prose to the project; this is a proposal, not an installed configuration. Existing documentation can remain canonical instead.
+
+````markdown
+# Git conventions
+
+## Commit messages
+Use Conventional Commits: `<type>(<scope>): <description>`.
+Allowed types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert.
+Require a meaningful scope; use English lowercase imperative descriptions.
+Recommend a 72-character complete subject; no final period.
+Use `!` and/or BREAKING CHANGE footers for incompatible changes.
+Omit redundant ticket/version references unless the release policy requires them.
+
+## Branches
+Pattern: `{type}/{description}`. Description: concise English kebab-case.
+No ticket or namespace required. Protected branches: main and release/*.
+If tickets or namespaces become required, document their source and exact format.
+Document optional segments, capitalization, custom placeholders and exceptions here.
+Ticketing system: none required; provider choice does not determine naming.
+
+## Deterministic settings
+```git-conventions
+commit_format=conventional
+types=feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert
+scope=required
+description_regex=[a-z][^A-Z]*
+subject_limit=72
+length_policy=warn
+generated_messages=allow
+branch_regex=(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)/[a-z0-9]+(-[a-z0-9]+)*
+```
+
+Semantic review additionally checks imperative mood, meaningful scope, ticket
+validity, protected branches, atomicity and correspondence to the actual changes.
+````
+
+## Settings grammar
+
+Exactly one fence opened by literal ` ```git-conventions` (without the leading space) and closed by literal ` ``` ` (without surrounding spaces) is supported. Inside: `key=value`, no spaces around keys or equals; blank lines and lines beginning with optional whitespace then `#` are ignored. Values are literal, unquoted, single-line data. Duplicate/unknown keys, empty values, missing/unterminated/multiple blocks and invalid enum values fail with exit 2. Prose outside the block is for agent review, not executable configuration. An explicit config path must name a readable regular file; symlinks to regular files are supported. FIFOs, devices and directories are rejected with exit 2. Auto-discovered nonregular or dangling-symlink configuration is also an error. The validator never consumes inherited stdin. Without an explicit path the script uses repository-root GIT-CONVENTIONS.md if present, otherwise announces skill defaults; it does not search other documentation or infer precedence. The agent must resolve documented rules first and pass an approved settings file when necessary. Never apply script defaults against known conflicting project rules.
+
+| Key | Supported values / default |
+|---|---|
+| commit_format | conventional (default), regex |
+| types | Full type POSIX ERE; default types above |
+| scope | required (default), optional |
+| description_regex | Full description POSIX ERE; default `[a-z][^A-Z]*` |
+| subject_limit | Positive integer; default 72 |
+| length_policy | warn (default), error, off |
+| generated_messages | allow (default), validate, reject |
+| commit_subject_regex | Required full-subject POSIX ERE for regex format |
+| branch_regex | Full branch-name POSIX ERE; default above |
+
+Regex format replaces conventional header/description checks; length and generated-message policy still apply. Use it for any custom commit style, including different capitalization, scopes, ticket placement and allowed types. In that mode encode all required syntax in commit_subject_regex. Settings for the other format do not enforce additional checks. Regexes use the portable ERE subset below, not PCRE. All configured regexes are checked eagerly, including settings inactive in the current mode and before generated-message exceptions. Invalid/unsupported patterns return exit 2 with the setting name; they are configuration errors, not ordinary nonmatches. No raw regex or subject is echoed. Never place secrets in settings. C locale makes length byte-based; multibyte character counts require semantic/project tooling review.
+
+## Portable regular expressions
+
+Supported: literals, `.`, groups, nonempty alternatives, `*`, `+`, `?`, ordinary bracket sets/ranges, negation and standard POSIX classes such as `[[:digit:]]`. Use `[0-9]` instead of `\d`. Optional fields use groups and `?`; groups and alternative branches must not be empty. Backreferences, lookarounds, noncapturing groups, lazy/repeated quantifiers, unknown escapes and locale-specific collating/equivalence elements are unsupported.
+
+Full matching checks `match()` position and `RLENGTH` against the input length, without adding anchors/groups to the expression. Existing explicit anchors are accepted: `^` at a branch start and `$` at a branch end. Mid-branch anchors such as `$(touch file)` are rejected before reaching the native compiler. To match shell-looking text literally, escape regex metacharacters, for example `\$\(touch marker\)`; it remains data and is never executed.
+
+Outside brackets, backslash may escape regex punctuation (`\`, `.`, `^`, `$`, `[`, `]`, `(`, `)`, `|`, `*`, `+`, `?`, `{`, `}`) or `/`. Inside brackets, backslash escapes are excluded because behavior differs across implementations: put a literal `-` first or last, a literal `]` first (after optional negation), and a literal `[` in `[[]`. Ranges use ascending C-locale character order. Standard POSIX class names are supported; class-based range endpoints are not.
+
+Intervals `{n}`, `{n,m}` and `{n,}` require a runtime capability probe. Older mawk builds without interval support report exit 2 instead of interpreting them literally. Explicit bounds must be between 0 and 255 and ordered; larger bounds are outside this validator's portable subset. Prefer `+`, `*` or `?` when the required rule allows them.
+
+A literal syntax scan catches known malformed/undefined constructs; the native compiler still handles the supported expression. Any remaining native compiler/runtime failure, regardless of AWK exit code, becomes a generic validation error with exit 2. The shell accepts an explicit result record from a successful AWK process to distinguish nonmatches (exit 1) from errors; it never assumes a native AWK exit 1 means a convention violation. The conflict-checking subprocess follows the same error rule. Engine resource/time limits remain platform-dependent; this wrapper is not a resource sandbox. See [executed platform coverage](validation.md).
+
+Unsupported prose requirements are not enforced by the script. Unknown machine keys fail rather than being ignored. Model complicated optional fields in branch_regex with groups and `?`, or keep them for semantic/existing-tool review. No template interpolation, shell expansion, includes or arbitrary executable rules exist.

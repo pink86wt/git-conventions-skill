@@ -1,0 +1,6 @@
+interface:
+  display_name: "Git Conventions"
+  short_description: "Follow project-specific commit and branch conventions"
+  default_prompt: "Use $git-conventions to suggest a commit message from this project's staged changes."
+policy:
+  allow_implicit_invocation: true

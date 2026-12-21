@@ -1,0 +1,69 @@
+# v1.0.0 validation
+
+## Scope
+
+Maintainer tests use Python standard library only; deployed skill scripts use POSIX sh/awk and Git. No dependencies or hooks were installed. No repository was initialized, no commits made, no branches switched, and no push/publication performed. Test refs were created only within disposable copies of existing local Git metadata.
+
+After the stdin lifecycle correction, executed on macOS with `/usr/bin/awk` version 20200816 and Git: all 21 unittest tests passed, with multiple table-driven cases per test. Automated suite: `python3 tests/test_validation.py`. Optional copied-repository coverage: `GCV_TEST_SOURCE=/path/to/existing/repo python3 tests/test_validation.py`. Test sources with linked metadata/config includes are deliberately refused. Run from the skill root. The copied source must be small, trusted and stable while testing; content and file-mode snapshots verify it is unchanged.
+
+Covered: default/custom commit syntax, breaking-change subjects/footer acceptance, recommended/enforced/disabled length, generated merge/revert/fixup/squash/amend policies, default branches, six different project patterns and a custom capitalization/prefix pattern, optional tickets, missing ticket/namespace shape, invalid Git refs, malformed/unknown/duplicate settings, CRLF settings, literal non-execution of shell-looking content, redacted failure output, wrapper exit propagation, shell syntax, metadata shape, local documentation links, exact/prefix local/cached-remote conflicts and unchanged copied repository content/modes. Regex checks establish field shape, not whether supplied identity/ticket values are correct.
+
+The first run exposed a platform awk regex portability issue in remote-ref stripping; the corrected expression and explicit error propagation were tested again. The skill-creator quick_validate.py command was attempted but could not start because its Python environment lacks PyYAML. No dependency was installed. Instead, the installed Ruby standard-library YAML parser successfully parsed both YAML documents and checked supported frontmatter keys, name/description constraints, version and UI fields. The official OpenAI metadata generator was run in a temporary directory, and its output matched the bundled interface exactly, with the discovery policy preserved. External links were consulted for installation documentation; local link tests do not check future GitHub availability.
+
+## Regex portability investigation and regression results
+
+Independent validation reported by the user passed the official skill validator, but Linux testing found 11 passing tests, one failure and one skip. The unescaped shell-looking pattern reached a native regex compiler that panicked with exit 100. That result is prior external evidence, not a Linux rerun of this fix.
+
+The corrected tests cover 29 malformed/unsupported patterns across all four regex settings, including the original shell-looking construct, invalid ranges, groups, brackets, repetitions, escapes and extensions. Invalid settings are checked even in inactive modes and generated-message exceptions. The original case now requires exit 2 because its anchor placement is explicitly outside the portable grammar, and still asserts that no marker file was created. Separate valid escaped patterns match literal command substitutions, backticks and shell separators without executing them, and ordinary nonmatches still require exit 1. This preserves the data-only test instead of weakening it.
+
+Additional executed regressions exercise ordinary custom patterns, POSIX classes, explicit anchors, intervals, optional segments, capitalization and literal punctuation. Synthetic executable shims simulate native exits 1, 2, 10, 20, 100 and 139: each must become public exit 2 without the raw engine diagnostic. A successful process without a result record is also an error. The copied-repository fixture tests normalization of a failure in the separate ref-conflict AWK process. Shims test wrapper behavior; they are not genuine mawk/gawk executions.
+
+This investigation also reproduced macOS AWK differences with wrapped explicit anchors and reversed ranges. Full matching now uses match position/length; portable syntax checking rejects reversed ranges before compilation. Numeric subject-length comparison is explicit, avoiding string comparison for short subjects.
+
+| Implementation | Evidence in this update | Remaining coverage |
+|---|---|---|
+| macOS/BSD-family `/usr/bin/awk`, version 20200816 | Full 21-test suite passed, including open-stdin, timeout cleanup and copied-repository state checks | Other BSD/macOS releases |
+| mawk | Manual reviewed; supplied Linux panic and later 1.3.4 20250131 hang informed regressions. No local mawk executable available | Execute full corrected suite on installed mawk versions, especially pre-interval builds |
+| GNU awk | Manual reviewed; no local gawk executable available | Execute full corrected suite on GNU awk/Linux |
+
+AWK runtime exit behavior is not a reliable public validation protocol: the [GNU awk manual page](https://www.man7.org/linux/man-pages/man1/gawk.1.html) documents different error statuses. The [mawk manual](https://invisible-island.net/mawk/manpage/mawk.html) describes regex syntax and traditional-mode interval differences. No particular Linux distribution, AWK build or panic cause beyond the observed input/result is claimed as reproduced here. The wrapper captures every nonzero native status and reports exit 2; the literal syntax scan rejects known nonportable expressions before compilation.
+
+To reproduce against already-installed implementations (no downloads or dependency installation):
+
+```sh
+GCV_TEST_AWK=/usr/bin/awk GCV_TEST_SOURCE=/path/to/existing/repo python3 tests/test_validation.py
+GCV_TEST_AWK=mawk GCV_TEST_SOURCE=/path/to/existing/repo python3 tests/test_validation.py
+GCV_TEST_AWK=gawk GCV_TEST_SOURCE=/path/to/existing/repo python3 tests/test_validation.py
+```
+
+A requested executable that is unavailable fails the test setup explicitly. Without GCV_TEST_SOURCE, only the copied-repository test is skipped. Interval tests probe the selected engine independently: supported engines must match correctly; unsupported engines must give an explicit capability error, never a false convention violation. Other valid-pattern cases have fixed pass/fail expectations.
+
+## Open-stdin hang: root cause and correction
+
+A second independent Linux run reported that test_configuration_errors_and_data_only hung under mawk 1.3.4 20250131. The exact affected case is its final successful conventional commit, not the earlier malformed regex cases:
+
+- Configuration bytes: `b"```git-conventions\r\nscope=optional\r\n```\r\n"`.
+- Message: `fix: add support`.
+- Process stdin: open, with no EOF (for example an interactive terminal or pipe).
+
+Before the fix, this input was reproduced locally with an open stdin pipe: an invalid message returned exit 1 immediately, but the valid message remained blocked for the one-second observation window. Closing stdin released the original process immediately with exit 0. This narrows the cause to input handling rather than a regex-engine loop and reproduces it on macOS as well as the supplied Linux report.
+
+The conventional-success path fell through the end of BEGIN. Because the program has an END rule for its result record, AWK then entered automatic input processing and waited for EOF. Branch, regex-format, generated-message and error paths already exited explicitly, explaining why only some requests hung. This is normal AWK input lifecycle behavior, not evidence of a mawk-only parser defect.
+
+The correction explicitly exits the conventional-success path and redirects the main AWK process stdin from /dev/null as a second safeguard. Message/config arguments must be readable regular files (symlinks to regular files still work). Explicit and auto-discovered FIFOs, devices, directories and dangling config symlinks are rejected with exit 2 rather than read as streams or silently ignored. The secondary conflict checker still receives its deliberate finite ref-list pipe.
+
+All explicit loops were reviewed. The regex scanner outer index always advances, including escape/bracket/interval branches. Its bracket index advances by at least one, or exits on malformed input; class/interval offsets must be positive before use. The settings loop reads a regular file, and the settings-key iteration does not change that array. No backwards or stationary scanner path was found. The escape index increment is now a separate statement, avoiding an unnecessary expression side effect.
+
+The test harness now uses a shared Python-standard-library subprocess helper with five-second operation timeouts, closed stdin by default, and process-group cleanup for shell/AWK descendants on timeout. The helper is itself tested using a deliberately blocked shell and child. No GNU timeout utility, additional runtime package or runtime watchdog was introduced. A dedicated regression deliberately holds stdin open and covers the exact CRLF case plus valid custom/branch and invalid/unsupported cases; it must finish without waiting for EOF. FIFO/directory fixtures also have bounded checks. Existing regex, data-only, custom-pattern and public exit-code assertions remain in place.
+
+A simpler implementation was considered. Replacing AWK with Python would add a mandatory runtime dependency; delegating pieces to more shell/grep processes would not address the identified input-lifecycle bug. A second regex engine or new grammar was unnecessary. The existing supported subset and all seven skill modes are preserved with a targeted input-lifecycle correction and bounded tests.
+
+The corrected 21-test suite was executed only on the local macOS AWK. The reported mawk version has not been rerun locally, and GNU awk execution remains unverified. The fix is backed by the local before/after open-stdin reproduction, not by a claim of a completed Linux matrix. Native regex compilation/matching resource limits remain platform-dependent; the five-second timeout is a maintainer test guarantee, not a general production resource sandbox.
+
+## Limits and outstanding live tests
+
+The primary author reviewed workflow boundaries against [behavioral scenarios](../tests/scenarios.md); this is a design/desk review, not an independent live agent execution. Ambiguity resolution and semantic intent cannot be proven by deterministic unit tests.
+
+Outstanding: installation/discovery and all seven modes in fresh Codex, Claude Code and OpenCode sessions; full behavioral scenarios in those live agents; optional real MCP context retrieval; hook installation/coexistence/removal in representative projects and hook managers; Linux, Windows/Git Bash and non-system awk variants. Neither scripts nor docs imply these were run. No commit was executed merely to test hooks; the wrapper was run directly as a script in a temporary directory.
+
+Script limits: first-line subject validation only; byte-based length in C locale; no automatic documentation discovery beyond repository-root GIT-CONVENTIONS.md; no semantic body/footer, protected-branch, imperative, ticket ownership or secret validation. Generated-message allowances are syntactic and can be imitated. Regexes express many project formats but not arbitrary semantic rules; unsupported constructs and explicit repetition bounds above 255 are rejected as documented in the [portable regex contract](configuration-template.md). Native regex compilation/matching resource limits remain platform-dependent. Conflicts use local/cached refs and can race with later operations. Read-only tests cover scripts and fixtures, not future model actions.
