@@ -1,6 +1,6 @@
 # git-conventions
 
-Version **1.0.0**, MIT licensed. A reusable skill for Codex, Claude Code and OpenCode that follows each project's commit and branch conventions. Language- and framework-agnostic, with no mandatory external packages, hooks or ticketing integrations. Git is needed for repository operations; optional validators use standard POSIX shell utilities and Git.
+Version **1.1.0**, MIT licensed. A reusable skill for Codex, Claude Code and OpenCode that proactively suggests branches before development and commit messages after meaningful changes, following each project's own conventions. Language- and framework-agnostic, with no mandatory external packages, hooks or ticketing integrations. Git is needed for repository operations; optional validators use standard POSIX shell utilities and Git.
 
 Repository: [pink86wt/git-conventions-skill](https://github.com/pink86wt/git-conventions-skill).
 
@@ -42,6 +42,26 @@ Locations and discovery follow the official [Codex](https://learn.chatgpt.com/do
 
 ## Usage
 
+### Ordinary development without explicit invocation
+
+After installation, requests such as "Add a settings page", "Fix expired sessions", "Refactor the search service" or "Clarify the installation guide" are relevant contexts for automatic skill selection. Git conventions complement the implementation, UI, testing, review, ticket or documentation skills already in use; no specific third-party skill is required and the primary workflow stays in control.
+
+When a dedicated branch is appropriate, the agent checks the current branch and project rules before implementation and can show:
+
+**Suggested branch:** `feat/add-settings-page`
+
+An appropriate existing branch is reused without another suggestion. A documented protected-branch or mandatory branch decision pauses dependent work for a response. An optional suggestion need not interrupt otherwise authorized development on the current branch; it never creates or switches a branch by itself.
+
+After a completed unit, the agent inspects the actual task changes and can include in its final summary:
+
+**Suggested commit:** `feat(settings): add settings page`
+
+The suggestion identifies its staged/unstaged/untracked scope, excludes unrelated work and can become several atomic messages for distinct completed responsibilities. Incomplete work, read-only activities and unchanged repeated suggestions do not generate unsolicited messages. Direct SUGGEST requests remain staged-first; proactive suggestions cover the completed task even when unrelated work is staged. No staging, commit or branch mutation happens without explicit approval. You can perform every Git operation manually.
+
+These are cross-mode suggestions, not a new mode or automatic execution. Details and blocking decisions: [proactive workflow](references/proactive-workflow.md).
+
+### Explicit invocation and existing modes
+
 For Codex, begin with `$git-conventions`. For Claude Code, use `/git-conventions`. For OpenCode, ask it to load the `git-conventions` skill through its skill tool. For example:
 
 ```text
@@ -62,7 +82,13 @@ Use any of these requests with the corresponding invocation:
 | INIT | Propose conventions and a GIT-CONVENTIONS.md for this new project. | Proposed configuration and instruction integration; no Git initialization. |
 | SYNC | Update convention documentation with the approved optional-ticket rule. | Only approved documentation scope; instruction integration needs explicit approval. |
 
-Questions use ordinary chat, grouped when related, accepting free-form replies. Unanswered questions never authorize an action. Automatic skill discovery, where enabled by the agent, does not remove approval requirements.
+Questions use ordinary chat, grouped when related, accepting free-form replies. Unanswered questions never authorize an action. Automatic skill discovery, where enabled by the agent, does not remove approval requirements or guarantee selection.
+
+## Optional project-level integration
+
+INIT can propose a concise Git workflow section for the applicable AGENTS.md or CLAUDE.md: use the skill proactively, check branch suitability before work and suggest a task-scoped message after completion. See the [integration template](references/project-integration.md). Reuse equivalent existing guidance rather than duplicating or contradicting it. Each file needs its own explicit approval; permission for one does not authorize editing the other. Global agent configuration is never changed.
+
+Project-level instructions improve the reliability of proactive activation but cannot guarantee automatic invocation across agents. Discovery, available context, versions and settings vary; `allow_implicit_invocation: true` is already retained in the optional OpenAI metadata, not a scheduler or universal agent setting. The official [Codex](https://learn.chatgpt.com/docs/build-skills), [Claude Code](https://code.claude.com/docs/en/skills) and [OpenCode](https://opencode.ai/docs/skills/) documentation describes their discovery/selection behavior. The skill remains useful without these instruction files or GIT-CONVENTIONS.md, and explicit invocation is always a fallback. It does not activate unnecessarily for unrelated questions or non-repository exploration.
 
 ## Project-specific rules
 

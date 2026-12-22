@@ -1,5 +1,7 @@
 # Branch conventions
 
+For task-start checks, appropriate existing branches, protected-workflow pauses and optional nonblocking suggestions, read the [proactive workflow](proactive-workflow.md). Suggestions never authorize branch mutations.
+
 Discover the project pattern from applicable instructions, contributor documentation, settings and representative branches. Ticket providers supply context only. A Jira project can use namespaces; an Azure DevOps project can omit tickets. No provider-to-pattern mapping exists.
 
 Patterns are open-ended: `{type}/{ticket}/{description}`, `{namespace}/{type}-{ticket}-{description}`, `{ticket}/{description}`, `feature/{ticket}`, `{type}/{description}`, `users/{namespace}/{ticket}` and other documented forms. Projects define placeholder names, optional segments, separators, literal prefixes, capitalization, allowed types and validation rules. The agent resolves these; the validator accepts a full-name POSIX ERE rather than interpreting a template language. Conditional/optional segments must be documented explicitly, not guessed by dropping separators.

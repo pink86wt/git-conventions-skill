@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0] - 2026-12-22
+
+### Added
+- Proactive, context-aware branch and commit suggestions during ordinary repository development without requiring explicit invocation.
+- Shared lifecycle guidance for branch suitability, required decisions, task-scoped mixed-staging suggestions, atomic changes and avoiding repeated or premature suggestions.
+- Propose-only proactive AGENTS.md/CLAUDE.md integration template with separate per-file approval and documented automatic activation limitations.
+- Ordinary development examples and static walkthrough coverage for lifecycle, mixed changes, interoperability and authorization scenarios.
+
+### Changed
+- Broadened skill discovery description and OpenAI UI metadata while retaining implicit invocation and all seven existing modes.
+- Clarified explicit staging authorization and kept direct SUGGEST staged-first behavior, project precedence and optional integrations unchanged.
+- Updated version metadata and the packaging regression assertion to 1.1.0. Runtime validators/hooks and their portability fixes are unchanged.
+
 ## [1.0.0] - 2026-12-21
 
 ### Added
@@ -15,4 +28,3 @@
 - Preserve full-match semantics without wrapping configured expressions in anchor groups; explicitly check interval support and portable syntax.
 - Expand malformed-regex, data-only, custom-pattern and runtime-error regression tests, with optional installed-AWK selection for maintainers.
 
-This version is prepared locally; the GitHub repository has not yet been published.

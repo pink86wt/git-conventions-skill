@@ -1,6 +1,8 @@
 # Behavioral scenarios for live agents
 
 These are manual/agent acceptance scenarios, not claims of live runtime coverage.
+For v1.1.0 lifecycle coverage and static walkthrough results, see
+[proactive scenarios](proactive-scenarios.md).
 Use fictional disposable target projects; inspect state before and after read-only
 requests. Do not initialize this skill's repository or make commits for testing.
 

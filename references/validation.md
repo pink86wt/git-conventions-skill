@@ -1,6 +1,26 @@
-# v1.0.0 validation
+# Validation
 
-## Scope
+## v1.1.0 proactive workflow integration — 2026-12-22
+
+### Automated checks executed
+
+- Existing regression suite: `env -u GCV_TEST_SOURCE python3 tests/test_validation.py` on macOS system AWK. All 21 tests were discovered: **20 passed, 1 skipped**. Existing data-only, regex/error normalization, open-stdin, timeout cleanup, commit/branch-pattern and local-link checks remain intact. The only test-code change is the packaging version assertion from 1.0.0 to 1.1.0.
+- The optional copied-repository test was deliberately skipped because it creates fixture refs. This update forbids branch creation and repository management, including such fixture setup. Earlier v1.0.0 coverage below is historical, not a new execution of that test.
+- Both YAML documents parsed successfully with the installed Ruby YAML parser. Checks passed for supported frontmatter fields, name, description constraints, version 1.1.0, all seven existing modes, UI metadata and preserved `allow_implicit_invocation: true`.
+- The official skill-creator quick validator was attempted but could not start because this Python environment lacks PyYAML. No dependency was installed; the Ruby schema checks above are separate checks, not a claim that the official command passed. The independent official-validator results below concern v1.0.0.
+- Runtime validator/hook bytes and file modes, and the MIT license, match their pre-change hashes. No runtime configuration key, CLI option, hook or dependency was added. No AGENTS.md or CLAUDE.md was created or modified. Read-only Git inspection was used; no initialization, staging, branch/ref mutation, commit, tag, merge, push or GitHub operation was performed.
+
+### Static instruction walkthroughs executed
+
+The primary author walked **21 fictional scenarios** through the written lifecycle and mode rules; see [inputs and results](../tests/proactive-scenarios.md). This covers all 17 requested lifecycle cases plus duplicate integration, file-specific approvals, optional nonblocking branch decisions and naming conflicts. Outcomes retain project precedence and task scope, defer required decisions, exclude unrelated work and keep suggestions from authorizing mutations. Existing explicit SUGGEST remains staged-first. These are desk reviews of instructions, not observed agent behavior or executable proofs of authorization enforcement.
+
+### Live behavior and platform coverage not executed
+
+No fresh Codex, Claude Code or OpenCode sessions were used for automatic discovery, proactive workflow execution, collaboration with other skills, deduplication or project-instruction integration. No live MCP lookup or actual hook installation/commit was performed. Consequently automatic selection and absence of unauthorized mutations in future agent sessions remain live acceptance checks; project-level instructions improve reliability but cannot guarantee invocation. Linux/mawk, GNU awk and Windows/Git Bash were not rerun here. The runtime scripts and prior compatibility fixes are unchanged.
+
+## v1.0.0 regression history
+
+### Scope
 
 Maintainer tests use Python standard library only; deployed skill scripts use POSIX sh/awk and Git. No dependencies or hooks were installed. No repository was initialized, no commits made, no branches switched, and no push/publication performed. Test refs were created only within disposable copies of existing local Git metadata.
 
@@ -10,7 +30,7 @@ Covered: default/custom commit syntax, breaking-change subjects/footer acceptanc
 
 The first run exposed a platform awk regex portability issue in remote-ref stripping; the corrected expression and explicit error propagation were tested again. The skill-creator quick_validate.py command was attempted but could not start because its Python environment lacks PyYAML. No dependency was installed. Instead, the installed Ruby standard-library YAML parser successfully parsed both YAML documents and checked supported frontmatter keys, name/description constraints, version and UI fields. The official OpenAI metadata generator was run in a temporary directory, and its output matched the bundled interface exactly, with the discovery policy preserved. External links were consulted for installation documentation; local link tests do not check future GitHub availability.
 
-## Regex portability investigation and regression results
+### Regex portability investigation and regression results
 
 Independent validation reported by the user passed the official skill validator, but Linux testing found 11 passing tests, one failure and one skip. The unescaped shell-looking pattern reached a native regex compiler that panicked with exit 100. That result is prior external evidence, not a Linux rerun of this fix.
 
@@ -38,7 +58,7 @@ GCV_TEST_AWK=gawk GCV_TEST_SOURCE=/path/to/existing/repo python3 tests/test_vali
 
 A requested executable that is unavailable fails the test setup explicitly. Without GCV_TEST_SOURCE, only the copied-repository test is skipped. Interval tests probe the selected engine independently: supported engines must match correctly; unsupported engines must give an explicit capability error, never a false convention violation. Other valid-pattern cases have fixed pass/fail expectations.
 
-## Open-stdin hang: root cause and correction
+### Open-stdin hang: root cause and correction
 
 A second independent Linux run reported that test_configuration_errors_and_data_only hung under mawk 1.3.4 20250131. The exact affected case is its final successful conventional commit, not the earlier malformed regex cases:
 
@@ -60,7 +80,7 @@ A simpler implementation was considered. Replacing AWK with Python would add a m
 
 The corrected 21-test suite was executed only on the local macOS AWK. The reported mawk version has not been rerun locally, and GNU awk execution remains unverified. The fix is backed by the local before/after open-stdin reproduction, not by a claim of a completed Linux matrix. Native regex compilation/matching resource limits remain platform-dependent; the five-second timeout is a maintainer test guarantee, not a general production resource sandbox.
 
-## Limits and outstanding live tests
+### Limits and outstanding live tests
 
 The primary author reviewed workflow boundaries against [behavioral scenarios](../tests/scenarios.md); this is a design/desk review, not an independent live agent execution. Ambiguity resolution and semantic intent cannot be proven by deterministic unit tests.
 
