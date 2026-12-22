@@ -20,6 +20,34 @@ If tickets or namespaces become required, document their source and exact format
 Document optional segments, capitalization, custom placeholders and exceptions here.
 Ticketing system: none required; provider choice does not determine naming.
 
+## Branch scope and ticket lifecycle (semantic policy)
+Related tasks may share a feature/initiative branch. Unrelated tasks may share it
+only when explicitly requested or permitted by this project's workflow.
+A differing ticket ID alone does not require a new branch; respect an explicit
+choice to continue. Never automatically rename when scope grows or an ID arrives.
+Ticket states: known, unknown, none, pending, multiple; distinguish an unknown
+existing ID from an ID that does not exist yet. Multiple-ticket naming follows
+this project's documented group/primary-ticket rule, not arbitrary ID selection.
+No-reference naming policy: omit. The ticket-free form is `{type}/{description}`.
+Fallback identifier: not configured (define an exact literal only for fallback).
+For none/pending, development before ticket creation is permitted by this example
+workflow. Request a missing existing ID only if a required output needs it.
+Adapt these project choices; required/fallback/omit/custom are conceptual policies,
+not extra machine keys or provider defaults.
+
+## Task drafts (semantic preferences)
+Task title language: English. Task description language: English.
+Configure these independently; explicit task-language requests take precedence.
+Title format: concise summary; prefer at most 80 characters (recommendation).
+Description: short context and requested/completed work; label plans, assumptions
+and verified implementation separately. Terminology: use the project's glossary.
+Optional template: reuse an existing project task template if documented.
+Acceptance criteria: optional; include only supplied/agreed or applicable documented
+criteria. Do not invent missing fields, repro steps or results to fill a template.
+Bug: observed/expected behavior and verified evidence, where available.
+Feature: requested goal and scope. Technical task: known motivation/constraints.
+Draft text only; external ticket creation needs separate explicit authorization.
+
 ## Deterministic settings
 ```git-conventions
 commit_format=conventional
@@ -67,3 +95,20 @@ Intervals `{n}`, `{n,m}` and `{n,}` require a runtime capability probe. Older ma
 A literal syntax scan catches known malformed/undefined constructs; the native compiler still handles the supported expression. Any remaining native compiler/runtime failure, regardless of AWK exit code, becomes a generic validation error with exit 2. The shell accepts an explicit result record from a successful AWK process to distinguish nonmatches (exit 1) from errors; it never assumes a native AWK exit 1 means a convention violation. The conflict-checking subprocess follows the same error rule. Engine resource/time limits remain platform-dependent; this wrapper is not a resource sandbox. See [executed platform coverage](validation.md).
 
 Unsupported prose requirements are not enforced by the script. Unknown machine keys fail rather than being ignored. Model complicated optional fields in branch_regex with groups and `?`, or keep them for semantic/existing-tool review. No template interpolation, shell expansion, includes or arbitrary executable rules exist.
+
+## Semantic preferences versus machine settings
+
+The branch-scope, ticket-state/no-reference and task-draft sections above are
+human-readable policies interpreted by the agent. Keep them outside the strict
+settings fence; do not add keys such as ticket_policy or task_title_language to it.
+The validator rejects unsupported keys. There is no new parser or schema version.
+See [task context](task-context.md) for the single policy/state definition and
+[task drafting](task-drafting.md) for drafting behavior. Existing documentation can
+remain canonical instead of this optional file.
+
+The existing branch_regex may encode the project's allowed known/fallback/omitted
+or custom name shapes, including literal placeholders and optional separators.
+Use [the examples](examples.md) to adapt those shapes. Regex acceptance cannot
+select a policy, authorize a state transition or determine whether unrelated tasks
+belong together. Task language, title preferences and description semantics are
+AI/project-review concerns, not commit-msg hook checks.

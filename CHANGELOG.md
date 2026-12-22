@@ -3,15 +3,17 @@
 ## [1.1.0] - 2026-12-22
 
 ### Added
-- Proactive, context-aware branch and commit suggestions during ordinary repository development without requiring explicit invocation.
-- Shared lifecycle guidance for branch suitability, required decisions, task-scoped mixed-staging suggestions, atomic changes and avoiding repeated or premature suggestions.
-- Propose-only proactive AGENTS.md/CLAUDE.md integration template with separate per-file approval and documented automatic activation limitations.
-- Ordinary development examples and static walkthrough coverage for lifecycle, mixed changes, interoperability and authorization scenarios.
+- Proactive project-specific branch/commit suggestions throughout repository development, without requiring explicit invocation or taking over the primary workflow.
+- Shared task/ticket context: known, unknown, none, pending and multiple; project-defined required/fallback/omit/custom naming, broader multi-task branches and independent atomic commits.
+- TASK as the eighth mode, drafting prospective or retrospective titles/descriptions with independent language preferences, approved templates and evidence/assumption boundaries; no automatic external ticket creation.
+- Propose-only proactive AGENTS.md/CLAUDE.md integration with separate per-file approval, automatic activation limitations and optional pending-ticket drafts.
+- Fictional no-reference naming/multilingual task examples, semantic configuration guidance, static scenarios and regex-only pattern checks.
 
 ### Changed
-- Broadened skill discovery description and OpenAI UI metadata while retaining implicit invocation and all seven existing modes.
-- Clarified explicit staging authorization and kept direct SUGGEST staged-first behavior, project precedence and optional integrations unchanged.
-- Updated version metadata and the packaging regression assertion to 1.1.0. Runtime validators/hooks and their portability fixes are unchanged.
+- Broadened skill description and OpenAI UI metadata while preserving implicit invocation, all seven original modes, strict authorization gates and direct SUGGEST's staged-first behavior.
+- Respect current-branch grouping decisions; avoid ticket-ID equality assumptions, repeated requests for absent/pending IDs, duplicate drafts and automatic branch renames.
+- Keep lifecycle/task preferences in human-readable project prose and reuse existing regex settings; no new runtime parser, dependencies or hook installation.
+- Version remains 1.1.0 for this coherent update. Runtime validators/hooks and their portability fixes are unchanged.
 
 ## [1.0.0] - 2026-12-21
 

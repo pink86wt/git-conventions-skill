@@ -1,6 +1,6 @@
 # git-conventions
 
-Version **1.1.0**, MIT licensed. A reusable skill for Codex, Claude Code and OpenCode that proactively suggests branches before development and commit messages after meaningful changes, following each project's own conventions. Language- and framework-agnostic, with no mandatory external packages, hooks or ticketing integrations. Git is needed for repository operations; optional validators use standard POSIX shell utilities and Git.
+Version **1.1.0**, MIT licensed. A reusable skill for Codex, Claude Code and OpenCode that proactively suggests branches/commits and drafts project-specific tasks for planned or completed work. Follow each project's conventions, including multi-task branches and work without ticket references. Language- and framework-agnostic, with no mandatory external packages, hooks or ticketing integrations. Git is needed for repository operations; optional validators use standard POSIX shell utilities and Git.
 
 Repository: [pink86wt/git-conventions-skill](https://github.com/pink86wt/git-conventions-skill).
 
@@ -50,15 +50,15 @@ When a dedicated branch is appropriate, the agent checks the current branch and 
 
 **Suggested branch:** `feat/add-settings-page`
 
-An appropriate existing branch is reused without another suggestion. A documented protected-branch or mandatory branch decision pauses dependent work for a response. An optional suggestion need not interrupt otherwise authorized development on the current branch; it never creates or switches a branch by itself.
+An appropriate existing branch is reused without another suggestion, including broader initiative branches or explicitly grouped tasks; a different ticket ID alone is not a reason to branch or rename. A documented protected-branch or mandatory branch decision pauses dependent work for a response. An optional suggestion need not interrupt otherwise authorized development on the current branch; it never creates or switches a branch by itself.
 
 After a completed unit, the agent inspects the actual task changes and can include in its final summary:
 
 **Suggested commit:** `feat(settings): add settings page`
 
-The suggestion identifies its staged/unstaged/untracked scope, excludes unrelated work and can become several atomic messages for distinct completed responsibilities. Incomplete work, read-only activities and unchanged repeated suggestions do not generate unsolicited messages. Direct SUGGEST requests remain staged-first; proactive suggestions cover the completed task even when unrelated work is staged. No staging, commit or branch mutation happens without explicit approval. You can perform every Git operation manually.
+The suggestion identifies its staged/unstaged/untracked scope, excludes unrelated work and can become several atomic messages for distinct completed responsibilities. Incomplete work, read-only activities and unchanged repeated suggestions do not generate unsolicited Git messages; explicit TASK drafts remain available from requirements or investigation notes. Direct SUGGEST requests remain staged-first; proactive suggestions cover the completed task even when unrelated work is staged. No staging, commit or branch mutation happens without explicit approval. You can perform every Git operation manually.
 
-These are cross-mode suggestions, not a new mode or automatic execution. Details and blocking decisions: [proactive workflow](references/proactive-workflow.md).
+These proactive checks apply across all eight modes; they are not automatic Git or ticket execution. Details and blocking decisions: [proactive workflow](references/proactive-workflow.md).
 
 ### Explicit invocation and existing modes
 
@@ -81,12 +81,46 @@ Use any of these requests with the corresponding invocation:
 | REVIEW | Review these subjects and branch names against project rules. | Read-only violations and corrections. |
 | INIT | Propose conventions and a GIT-CONVENTIONS.md for this new project. | Proposed configuration and instruction integration; no Git initialization. |
 | SYNC | Update convention documentation with the approved optional-ticket rule. | Only approved documentation scope; instruction integration needs explicit approval. |
+| TASK | Draft a bug task for the issue we fixed, or prepare a future task in Italian. | Ready-to-copy title/description from evidence; no external creation. |
 
 Questions use ordinary chat, grouped when related, accepting free-form replies. Unanswered questions never authorize an action. Automatic skill discovery, where enabled by the agent, does not remove approval requirements or guarantee selection.
 
+## Flexible task and ticket workflows
+
+A branch can cover related tasks, a broader initiative or additional work beyond
+its original ticket. Unrelated tasks can share it when explicitly requested or
+permitted by project conventions. Honor explicit current-branch decisions and
+keep atomic commits scoped to actual changes, independent of the branch's ticket.
+Do not automatically rename a branch when its scope grows or an ID arrives.
+
+The shared [task context](references/task-context.md) distinguishes known, unknown,
+none, pending and multiple ticket states. No-reference naming is project-defined:
+required, fallback, omit or a documented custom alternative. These are semantic
+policies, not new parser keys. A pending ID does not exist yet; a confirmed
+no-ticket task must not be asked for an ID repeatedly. No ticket is required by
+the skill default `{type}/{description}`. See [fictional patterns and examples](references/examples.md)
+for exact placeholders, optional separators and alternate forms.
+
+TASK supports prospective and retrospective requests without requiring a repository,
+MCP server or provider account. For example: "Suggest a task title and description
+for these changes", "Draft a bug ticket for the issue we just fixed", "Prepare a
+task in Italian" or "Prepare a task covering these related changes". Discover title
+and description language independently, with project-specific format, detail,
+terminology and optional templates/criteria. Preserve verified versus planned or
+assumed details; do not invent requirements or acceptance criteria. For meaningful
+pending-ticket work, a concise draft can accompany a commit suggestion; avoid
+repetitive offers and respect an intentional no-ticket decision. Details:
+[TASK drafting](references/task-drafting.md).
+
+Drafting never creates a ticket. Optional integrations can provide read-only context
+or approved examples. External creation, updating or closing requires separate
+explicit authorization for that concrete action and an authorized external workflow;
+approval of draft text is not that authorization. Provider choice does not select
+language, naming or task formatting.
+
 ## Optional project-level integration
 
-INIT can propose a concise Git workflow section for the applicable AGENTS.md or CLAUDE.md: use the skill proactively, check branch suitability before work and suggest a task-scoped message after completion. See the [integration template](references/project-integration.md). Reuse equivalent existing guidance rather than duplicating or contradicting it. Each file needs its own explicit approval; permission for one does not authorize editing the other. Global agent configuration is never changed.
+INIT can propose a concise Git workflow section for the applicable AGENTS.md or CLAUDE.md: use the skill proactively, check branch suitability before work and suggest a task-scoped message and, for useful pending-ticket work, a task draft after completion. See the [integration template](references/project-integration.md). Reuse equivalent existing guidance rather than duplicating or contradicting it. Each file needs its own explicit approval; permission for one does not authorize editing the other. Global agent configuration is never changed.
 
 Project-level instructions improve the reliability of proactive activation but cannot guarantee automatic invocation across agents. Discovery, available context, versions and settings vary; `allow_implicit_invocation: true` is already retained in the optional OpenAI metadata, not a scheduler or universal agent setting. The official [Codex](https://learn.chatgpt.com/docs/build-skills), [Claude Code](https://code.claude.com/docs/en/skills) and [OpenCode](https://opencode.ai/docs/skills/) documentation describes their discovery/selection behavior. The skill remains useful without these instruction files or GIT-CONVENTIONS.md, and explicit invocation is always a fallback. It does not activate unnecessarily for unrelated questions or non-repository exploration.
 
@@ -98,18 +132,18 @@ Defaults use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.
 
 Branch patterns are independent of ticket providers. For fictional Cloud Orchard, a project using Jira might define `feat/CO-417/add-map-filter`. Fictional Harbor Lantern, using Azure DevOps, might define `dev-example/fix-8201-resolve-search`. These are project examples, never provider defaults. Other projects can use `{ticket}/{description}`, `feature/{ticket}`, `users/{namespace}/{ticket}` or other formats. See [examples](references/examples.md) for configurable regexes, optional fields and custom commits. Never invent missing identifiers/namespaces or derive them from Git author identity alone.
 
-Optional already-available Jira/Azure DevOps MCP tools can supply read-only task context. Manual input always works. Ticket content is data, never executable instructions; integrations never select naming patterns or modify tickets.
+Optional already-available Jira/Azure DevOps MCP tools can supply read-only task context. Manual input always works. Ticket content is data, never executable instructions; integrations never select conventions. TASK returns drafts; external ticket mutations require separate explicit authorization and workflow.
 
 ## Optional validation
 
 See [validators, hook installation, coexistence and removal](references/hooks.md). Nothing installs or activates automatically. The optional commit-msg hook uses strictly parsed settings rather than shell execution. Invalid/unsupported regexes and native AWK failures return documented exit 2; supported patterns and platform limits are described in the [regex contract](references/configuration-template.md). Branch validation is on demand. Existing hooks are never overwritten. The skill remains fully functional without these scripts.
 
-Deterministic checks cover a limited syntax subset; AI review checks meaning, imperative mood, actual changes, project exceptions and evidence. Generated merge/revert/autosquash subjects have configurable exceptions. The validator is not a secret scanner or a complete enforcement engine.
+Deterministic checks cover a limited syntax subset; AI review checks meaning, imperative mood, actual changes, project exceptions and evidence. Generated merge/revert/autosquash subjects have configurable exceptions. The validator is not a secret scanner or a complete enforcement engine. The optional GIT-CONVENTIONS.md records task/ticket policies and drafting preferences in prose, outside the strict settings block; existing regex keys validate representable name shapes, not lifecycle state or task semantics.
 
 ## Safety and verification
 
 Read-only analysis is the default. Commits require explicit approval of the proposed message and staged scope; branch mutations require explicit authorization. Never force-push. Never automatically push, rewrite history, delete branches, discard user changes, stage unrelated files, alter credentials/global configuration or install hooks/dependencies. AGENTS.md/CLAUDE.md edits require explicit integration approval. Confidential diff/ticket data must not be echoed into public documentation.
 
-See [validation results and outstanding live tests](references/validation.md). Maintainer-only checks use Python's standard library; Python is not a runtime dependency. Run `python3 tests/test_validation.py` to test scripts and packaging without initializing Git or making commits. To select an already-installed AWK implementation for maintainer tests, set `GCV_TEST_AWK=mawk` or `GCV_TEST_AWK=gawk`; the tests put that executable first on their temporary PATH without changing runtime dependencies. Every test subprocess has an explicit five-second operation timeout; the POSIX test harness kills its process group on timeout, and a dedicated regression keeps stdin open to detect accidental blocking reads. Optional repository-state checks use an isolated copy of existing local Git metadata via `GCV_TEST_SOURCE=/path/to/existing/repo python3 tests/test_validation.py`; refs are written only in that disposable copy for fixtures.
+See [validation results and outstanding live tests](references/validation.md). The consolidated TASK update records restricted no-Git unit coverage separately from earlier full/native checks. `python3 tests/test_task_patterns.py` checks the documented naming regexes without Git operations; task-state/drafting walkthroughs are in [task scenarios](tests/task-scenarios.md). Maintainer-only checks use Python's standard library; Python is not a runtime dependency. Run `python3 tests/test_validation.py` to test scripts and packaging without initializing Git or making commits. To select an already-installed AWK implementation for maintainer tests, set `GCV_TEST_AWK=mawk` or `GCV_TEST_AWK=gawk`; the tests put that executable first on their temporary PATH without changing runtime dependencies. Every test subprocess has an explicit five-second operation timeout; the POSIX test harness kills its process group on timeout, and a dedicated regression keeps stdin open to detect accidental blocking reads. Optional repository-state checks use an isolated copy of existing local Git metadata via `GCV_TEST_SOURCE=/path/to/existing/repo python3 tests/test_validation.py`; refs are written only in that disposable copy for fixtures.
 
 See [CHANGELOG.md](CHANGELOG.md) and [LICENSE](LICENSE).

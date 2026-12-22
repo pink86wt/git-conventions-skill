@@ -1,6 +1,24 @@
 # Validation
 
-## v1.1.0 proactive workflow integration — 2026-12-22
+## v1.1.0 consolidated task context and TASK mode — 2026-12-22
+
+### Automated checks executed without Git operations
+
+- Existing suite under a session-only no-Git runner: **16 passed, 5 skipped** out of 21. An inert executable guard never forwards Git requests; tests using normal no-repository fallback see that guarded environment. The persistent existing test file and all its assertions are unchanged. This is restricted unit coverage, not a full Git integration rerun.
+- Skipped: default branch names; project-pattern/missing-value branch checks; native Git ref rules; the combined open-stdin test (it includes a valid branch check); copied-repository/ref-conflict fixtures. Running them requires Git operations prohibited in this session. Earlier results below are historical.
+- New `python3 tests/test_task_patterns.py`: **5 tests passed**, checking 19 valid/invalid names from the actual public examples for fallback, omission, ticket-free, custom and required shapes. The unchanged validator's commit-regex mode with an explicit config exercises the common full-match engine and eagerly compiles branch_regex without invoking Git. A guard asserts no Git request occurred. These are syntax checks, not native ref/conflict checks or semantic state tests.
+- Both YAML documents parsed with the installed Ruby YAML parser. Frontmatter, version 1.1.0, all eight modes, UI metadata and implicit invocation checks passed. The official skill-creator validator was attempted but cannot import PyYAML in this environment; no dependencies were installed and no official-validator pass is claimed.
+- Local documentation-link checks passed. Runtime validator/hook bytes and file modes, the original regression file and MIT license match their pre-change hashes. No instruction-file integration, external ticket action or runtime configuration key was added.
+
+### Static walkthroughs executed
+
+The primary author reviewed **30 scenarios** in [task scenarios](../tests/task-scenarios.md): flexible multi-task branches and user grouping choices; all five ticket states and four no-reference policies; deferred creation and later IDs; independent atomic commits; prospective/retrospective drafting, investigations, independent languages and optional criteria; absent integrations, duplicate suppression and separate external authorization. These are written instruction walkthroughs, not observed live-agent outputs or proofs of future compliance. Earlier proactive scenarios remain applicable alongside them.
+
+### Remaining limitations
+
+No Git or GitHub operations, MCP requests, hook/dependency installation or ticket mutations were performed. No fresh Codex, Claude Code or OpenCode session was used to verify activation, TASK drafting, policy decisions or external authorization boundaries. Native Git syntax/ref/conflict behavior and the full unchanged regression suite remain unexecuted in this pass. New pattern checks ran only on local macOS AWK, not mawk/GNU awk/Windows. Semantic prose settings, multilingual quality and no-reference eligibility are agent/project-review responsibilities; existing deterministic regex acceptance proves shape only. Version remains 1.1.0 and zero mandatory runtime dependencies are preserved.
+
+## Earlier v1.1.0 proactive-only validation — 2026-12-22
 
 ### Automated checks executed
 
