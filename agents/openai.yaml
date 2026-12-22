@@ -1,6 +1,6 @@
 interface:
   display_name: "Git Conventions"
-  short_description: "Suggest Git workflows and draft project-specific tasks"
-  default_prompt: "Use $git-conventions alongside this development task to suggest branches, commits and useful task drafts without Git or ticket mutations."
+  short_description: "Guide Git workflows, task drafts and explicit tag requests"
+  default_prompt: "Use $git-conventions alongside this development task to suggest branches, commits and useful task drafts; handle tag/version requests explicitly, with proactive tags off by default."
 policy:
   allow_implicit_invocation: true

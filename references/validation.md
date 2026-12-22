@@ -1,5 +1,23 @@
 # Validation
 
+## v1.2.0 optional TAG/versioning conventions — 2026-12-22
+
+### Automated checks executed
+
+- `env -u GCV_TEST_SOURCE PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_*.py' -v`: **25 passed, 1 skipped**, out of 26 discovered tests. This includes the existing 21-test validator suite and five documented task-pattern tests. The copied-repository/ref-creation fixture was intentionally not enabled because branch/ref creation is prohibited in this session. Native read-only Git ref checks did run; no fixture refs were created.
+- Both YAML documents parsed successfully with the installed Ruby YAML parser. Checks passed for allowed frontmatter, skill name, version 1.2.0, all nine mode rows, UI string constraints and unchanged implicit activation policy. Proactive tags are a separate semantic opt-in, not enabled by that policy.
+- The official skill-creator validator was attempted but cannot import PyYAML in this environment. No dependency was installed; Ruby schema checks do not claim an official-validator pass.
+- Local documentation-link checks and syntax-only checks of the TAG reference's shell command templates passed. These checks do not execute creation/push commands or validate a real release target.
+- Runtime validator/hook bytes and file modes, the task-pattern tests and MIT license match their pre-change hashes. The original validator test file changes only its packaging assertion from version 1.1.0 to 1.2.0. No new parser keys, runtime scripts, hooks or mandatory dependencies were introduced.
+
+### Static instruction walkthroughs executed
+
+The primary author walked **24 release scenarios** through the instructions; see [tag scenarios](../tests/tag-scenarios.md). Coverage includes no/disabled/enabled tagging conventions, SemVer/CalVer/custom policy, prereleases, completed versus incomplete releases, historical and ambiguous same-version commits, conflicts, commands-only responses, signed-tag availability, explicit refspecs, separate operation approval and collaboration with other skills. Commit labels in the scenarios are abstract evidence, not hashes represented as verified. These are desk reviews, not observed live-agent responses or formal safety proofs.
+
+### Not executed / limitations
+
+No branch creation, staging, commit, tag creation/deletion/replacement, push, history rewrite, GitHub operation, actual signing or hook/dependency installation occurred. No fresh Codex, Claude Code or OpenCode session verified TAG selection, release inference or mutation gates. Historical target identification and tag creation/publication were not exercised on live release fixtures because repository management is manual in this session. Optional remote ref checks were not run. The automated suite used local macOS AWK/Git; Linux/mawk/GNU awk/Windows and live signing backends remain unverified in this pass. Deterministic bundled validators still cover commit/branch syntax, not TAG semantics, release readiness or signatures. The new 1.2.0 changelog entry is marked Unreleased; the metadata update is not a release/tagging assertion.
+
 ## v1.1.0 consolidated task context and TASK mode — 2026-12-22
 
 ### Automated checks executed without Git operations

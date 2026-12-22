@@ -32,8 +32,17 @@ Avoid duplicate suggestions using the conversation's task scope, relevant conten
 
 For meaningful work with a pending ticket, consider a concise title/description alongside the commit suggestion using [TASK drafting](task-drafting.md). Reuse known preferences and suppress repeated or declined drafts; confirmed ticket-free work does not imply a desire to create a ticket. Follow the shared context rather than re-asking for IDs that do not yet exist.
 
+## Optional release-tag suggestions
+
+Proactive branch/commit/task behavior does not enable proactive tags. They remain
+off unless explicitly enabled by applicable project policy. For a release-completion
+context, use [tags and versioning](tags-and-versioning.md) for target evidence,
+readiness, existing-tag checks and deduplication; a version edit alone never
+qualifies. Skip ordinary feature work and incomplete/already-tagged releases.
+Explicit TAG requests bypass the proactive opt-in requirement, not safety gates.
+
 ## Coexistence and approvals
 
 Use existing implementation/testing/review/UI/ticket/documentation skills when applicable, but require none of them. Reuse their evidence and combine Git suggestions with the normal progress/final messages; do not launch a separate Git workflow or verbose audit by default. Report consequential conflicts with applicable instructions instead of overriding them silently. Explicit restrictions such as no Git operations take precedence; if inspection is prohibited, omit an unverified suggestion rather than inventing evidence.
 
-Suggestion permission is not mutation permission. Every staging, branch or other Git mutation requires explicit user authorization. For COMMIT, show the exact message and staged scope and wait for approval as before. Branch creation and switching are separate authorized operations. Never push automatically, force-push, discard changes, change credentials/global Git or global agent configuration, or install dependencies/hooks automatically. Project instruction integration is optional and separately approved for each file; see [integration](project-integration.md).
+Suggestion permission is not mutation permission. Every staging, branch, tag or other Git mutation requires explicit user authorization. For COMMIT, show the exact message and staged scope and wait for approval as before. Branch creation and switching are separate authorized operations. Never push automatically, force-push, discard changes, change credentials/global Git or global agent configuration, or install dependencies/hooks automatically. Never rewrite history. Tag creation, tag publication and release publication require separate authorizations; never automatically move/replace/delete tags or publish GitHub Releases. Project instruction integration is optional and separately approved for each file; see [integration](project-integration.md).

@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.0] - Unreleased
+
+### Added
+- TAG as the ninth mode: project-specific tag review/suggestions, historical release identification, missing/inconsistent tag findings, manual commands and requested version-increment proposals.
+- Optional SemVer, CalVer or custom versioning/tag policies in human-readable project documentation, including tag type/annotation, readiness, release branches, prereleases and optional release notes.
+- Proactive tag suggestions explicitly disabled by default, with project opt-in, completed-release evidence, conflict checks and deduplication.
+- Historical-target evidence/confidence guidance, separate creation/publication approvals, command-only safeguards and static release scenarios.
+
+### Changed
+- Version metadata and packaging assertion updated to 1.2.0; all eight original modes, task context/drafting and existing approval gates retained.
+- Runtime validators/hooks and deterministic configuration keys remain unchanged. No mandatory release workflow, signing tool, external integration or dependency was added.
+
 ## [1.1.0] - 2026-12-22
 
 ### Added

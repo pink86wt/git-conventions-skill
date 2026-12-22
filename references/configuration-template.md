@@ -48,6 +48,27 @@ Bug: observed/expected behavior and verified evidence, where available.
 Feature: requested goal and scope. Technical task: known motivation/constraints.
 Draft text only; external ticket creation needs separate explicit authorization.
 
+## Tags and versioning (optional semantic policy)
+Tags used: follow this project's established policy; no universal requirement.
+Proactive tag suggestions: disabled. Installation does not enable them.
+Explicit TAG requests remain available independently of this proactive setting.
+Versioning scheme: use the project's SemVer, CalVer or custom definition; do not
+infer a scheme or impose one if it is unspecified.
+Version metadata sources: identify the actual canonical file(s)/package scope.
+Tag pattern: reuse the documented prefix/version/package mapping; otherwise
+present a naming proposal for explicit approval rather than imposing a v-prefix.
+Tag type: follow project policy (annotated/lightweight/signed); absent a policy,
+propose annotated. Annotation format/language: reuse project convention or propose
+one for the requested tag. Do not silently override signing settings.
+Release branches/merges: follow existing requirements; none introduced by the skill.
+Readiness: establish the completed version from project-required implementation,
+checks, metadata/changelog and any release records. A metadata edit alone is not
+a completed release. Historical targets need exact verified IDs and confidence.
+Prereleases: document allowed channels, numbering, readiness and final promotion.
+Optional release docs: reuse existing docs; create/update only when authorized.
+Tag creation, tag push and release publication each need separate explicit approval.
+Never automatically replace/delete/move tags, force-push them or rewrite history.
+
 ## Deterministic settings
 ```git-conventions
 commit_format=conventional
@@ -98,9 +119,9 @@ Unsupported prose requirements are not enforced by the script. Unknown machine k
 
 ## Semantic preferences versus machine settings
 
-The branch-scope, ticket-state/no-reference and task-draft sections above are
+The branch-scope, ticket-state/no-reference, task-draft and tag/version sections above are
 human-readable policies interpreted by the agent. Keep them outside the strict
-settings fence; do not add keys such as ticket_policy or task_title_language to it.
+settings fence; do not add keys such as ticket_policy, task_title_language, tag_regex or proactive_tags to it.
 The validator rejects unsupported keys. There is no new parser or schema version.
 See [task context](task-context.md) for the single policy/state definition and
 [task drafting](task-drafting.md) for drafting behavior. Existing documentation can
@@ -112,3 +133,10 @@ Use [the examples](examples.md) to adapt those shapes. Regex acceptance cannot
 select a policy, authorize a state transition or determine whether unrelated tasks
 belong together. Task language, title preferences and description semantics are
 AI/project-review concerns, not commit-msg hook checks.
+
+Tag/version policy uses prose and the [shared TAG workflow](tags-and-versioning.md),
+not additional parser keys. The commit-msg hook/branch validator does not enforce
+release readiness, version increments, tag types/signatures or historical targets.
+Tag ref syntax can be checked with Git's native read-only ref validation when
+permitted; semantic release review still needs evidence. Enabling proactive branch/
+commit suggestions never implicitly enables proactive tag suggestions.

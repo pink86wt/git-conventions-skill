@@ -1,6 +1,7 @@
 # Behavioral scenarios for live agents
 
 These are manual/agent acceptance scenarios, not claims of live runtime coverage.
+For v1.2.0 TAG/release policy coverage, see [tag scenarios](tag-scenarios.md).
 For shared task context, deferred tickets, TASK drafting and static walkthroughs, see
 [task scenarios](task-scenarios.md). For earlier v1.1.0 lifecycle coverage, see
 [proactive scenarios](proactive-scenarios.md).

@@ -334,7 +334,7 @@ class Validation(unittest.TestCase):
         front = text.split('---', 2)[1]
         self.assertRegex(front, r'\nname: git-conventions\n')
         self.assertRegex(front, r'\ndescription: [^\n]+')
-        self.assertIn('version: "1.1.0"', front)
+        self.assertIn('version: "1.2.0"', front)
         for doc in ROOT.rglob('*.md'):
             for link in re.findall(r'\]\(([^)]+)\)', doc.read_text()):
                 if '://' not in link and not link.startswith('#'):

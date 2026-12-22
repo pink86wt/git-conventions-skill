@@ -1,6 +1,6 @@
 # git-conventions
 
-Version **1.1.0**, MIT licensed. A reusable skill for Codex, Claude Code and OpenCode that proactively suggests branches/commits and drafts project-specific tasks for planned or completed work. Follow each project's conventions, including multi-task branches and work without ticket references. Language- and framework-agnostic, with no mandatory external packages, hooks or ticketing integrations. Git is needed for repository operations; optional validators use standard POSIX shell utilities and Git.
+Version **1.2.0**, MIT licensed. A reusable skill for Codex, Claude Code and OpenCode that proactively suggests branches/commits and drafts project-specific tasks for planned or completed work. Follow each project's conventions, including multi-task branches and work without ticket references. Language- and framework-agnostic, with no mandatory external packages, hooks or ticketing integrations. Explicit TAG requests support project-specific release/tag conventions; proactive tag suggestions are off by default. Git is needed for repository operations; optional validators use standard POSIX shell utilities and Git.
 
 Repository: [pink86wt/git-conventions-skill](https://github.com/pink86wt/git-conventions-skill).
 
@@ -58,7 +58,7 @@ After a completed unit, the agent inspects the actual task changes and can inclu
 
 The suggestion identifies its staged/unstaged/untracked scope, excludes unrelated work and can become several atomic messages for distinct completed responsibilities. Incomplete work, read-only activities and unchanged repeated suggestions do not generate unsolicited Git messages; explicit TASK drafts remain available from requirements or investigation notes. Direct SUGGEST requests remain staged-first; proactive suggestions cover the completed task even when unrelated work is staged. No staging, commit or branch mutation happens without explicit approval. You can perform every Git operation manually.
 
-These proactive checks apply across all eight modes; they are not automatic Git or ticket execution. Details and blocking decisions: [proactive workflow](references/proactive-workflow.md).
+These proactive checks apply across all nine modes; they are not automatic Git or ticket execution. Details and blocking decisions: [proactive workflow](references/proactive-workflow.md).
 
 ### Explicit invocation and existing modes
 
@@ -82,6 +82,7 @@ Use any of these requests with the corresponding invocation:
 | INIT | Propose conventions and a GIT-CONVENTIONS.md for this new project. | Proposed configuration and instruction integration; no Git initialization. |
 | SYNC | Update convention documentation with the approved optional-ticket rule. | Only approved documentation scope; instruction integration needs explicit approval. |
 | TASK | Draft a bug task for the issue we fixed, or prepare a future task in Italian. | Ready-to-copy title/description from evidence; no external creation. |
+| TAG | Identify the completed 1.1.0 release commit and prepare tag commands only. | Evidence/confidence, project-specific tags/versioning; no creation or publication without separate approval. |
 
 Questions use ordinary chat, grouped when related, accepting free-form replies. Unanswered questions never authorize an action. Automatic skill discovery, where enabled by the agent, does not remove approval requirements or guarantee selection.
 
@@ -118,9 +119,39 @@ explicit authorization for that concrete action and an authorized external workf
 approval of draft text is not that authorization. Provider choice does not select
 language, naming or task formatting.
 
+## Optional tags and versioning
+
+**Proactive tag suggestions are disabled by default.** Installing the skill or
+using its proactive branch/commit workflow does not enable them. Explicit TAG
+requests always remain available: "Which commit completed version 1.1.0?",
+"Review missing or inconsistent version tags", "Suggest the next version under
+our release policy" or "Give me tag commands only; do not execute them".
+
+Projects choose whether to use tags, their SemVer/CalVer/custom scheme, tag pattern,
+annotated/lightweight/signed type, annotation, release branch, readiness criteria,
+prereleases and optional release documentation. If no tag-type convention exists,
+TAG proposes annotated tags; it does not impose SemVer or a v-prefix. Record these
+preferences as prose in optional GIT-CONVENTIONS.md or existing release docs,
+not extra machine settings. See [policy template](references/configuration-template.md).
+
+Historical identification compares history, metadata, changelog, tags and available
+release evidence. It verifies exact commit IDs and reports confidence; neither
+HEAD nor the first commit with a version number automatically represents the
+completed release. Ambiguous targets require clarification. Conflicting tags are
+reported, never silently moved/replaced. Metadata/changelog edits are not automatic.
+
+When project-enabled, proactive tag suggestions require an evidenced completed
+release and skip ordinary feature development, incomplete/uncertain or already-
+tagged releases. They are deduplicated like other suggestions. A version bump
+alone does not establish readiness. Commands-only means no mutation execution;
+local creation, remote tag publication and release publication are separate
+operations/approvals. Never force-push tags, automatically delete/replace them,
+rewrite history or automatically create GitHub Releases. Detailed checks, manual
+command templates and limits: [TAG workflow](references/tags-and-versioning.md).
+
 ## Optional project-level integration
 
-INIT can propose a concise Git workflow section for the applicable AGENTS.md or CLAUDE.md: use the skill proactively, check branch suitability before work and suggest a task-scoped message and, for useful pending-ticket work, a task draft after completion. See the [integration template](references/project-integration.md). Reuse equivalent existing guidance rather than duplicating or contradicting it. Each file needs its own explicit approval; permission for one does not authorize editing the other. Global agent configuration is never changed.
+INIT can propose a concise Git workflow section for the applicable AGENTS.md or CLAUDE.md: use the skill proactively, check branch suitability before work and suggest a task-scoped message and, for useful pending-ticket work, a task draft after completion. See the [integration template](references/project-integration.md). Reuse equivalent existing guidance rather than duplicating or contradicting it. Each file needs its own explicit approval; permission for one does not authorize editing the other. Global agent configuration is never changed. Any proposed tag guidance must keep proactive tagging disabled unless the project explicitly opts in.
 
 Project-level instructions improve the reliability of proactive activation but cannot guarantee automatic invocation across agents. Discovery, available context, versions and settings vary; `allow_implicit_invocation: true` is already retained in the optional OpenAI metadata, not a scheduler or universal agent setting. The official [Codex](https://learn.chatgpt.com/docs/build-skills), [Claude Code](https://code.claude.com/docs/en/skills) and [OpenCode](https://opencode.ai/docs/skills/) documentation describes their discovery/selection behavior. The skill remains useful without these instruction files or GIT-CONVENTIONS.md, and explicit invocation is always a fallback. It does not activate unnecessarily for unrelated questions or non-repository exploration.
 
@@ -142,7 +173,7 @@ Deterministic checks cover a limited syntax subset; AI review checks meaning, im
 
 ## Safety and verification
 
-Read-only analysis is the default. Commits require explicit approval of the proposed message and staged scope; branch mutations require explicit authorization. Never force-push. Never automatically push, rewrite history, delete branches, discard user changes, stage unrelated files, alter credentials/global configuration or install hooks/dependencies. AGENTS.md/CLAUDE.md edits require explicit integration approval. Confidential diff/ticket data must not be echoed into public documentation.
+Read-only analysis is the default. Commits require explicit approval of the proposed message and staged scope; branch mutations require explicit authorization. Never force-push. Never rewrite Git history. Never automatically push, delete branches, discard user changes, stage unrelated files, alter credentials/global configuration or install hooks/dependencies. AGENTS.md/CLAUDE.md edits require explicit integration approval. Confidential diff/ticket data must not be echoed into public documentation.
 
 See [validation results and outstanding live tests](references/validation.md). The consolidated TASK update records restricted no-Git unit coverage separately from earlier full/native checks. `python3 tests/test_task_patterns.py` checks the documented naming regexes without Git operations; task-state/drafting walkthroughs are in [task scenarios](tests/task-scenarios.md). Maintainer-only checks use Python's standard library; Python is not a runtime dependency. Run `python3 tests/test_validation.py` to test scripts and packaging without initializing Git or making commits. To select an already-installed AWK implementation for maintainer tests, set `GCV_TEST_AWK=mawk` or `GCV_TEST_AWK=gawk`; the tests put that executable first on their temporary PATH without changing runtime dependencies. Every test subprocess has an explicit five-second operation timeout; the POSIX test harness kills its process group on timeout, and a dedicated regression keeps stdin open to detect accidental blocking reads. Optional repository-state checks use an isolated copy of existing local Git metadata via `GCV_TEST_SOURCE=/path/to/existing/repo python3 tests/test_validation.py`; refs are written only in that disposable copy for fixtures.
 
